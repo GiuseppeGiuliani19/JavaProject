@@ -112,6 +112,11 @@ public class mainmenu extends javax.swing.JFrame {
         jMenu5.setText("Balance");
 
         jMenuItem7.setText("Balance check");
+        jMenuItem7.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jMenuItem7ActionPerformed(evt);
+            }
+        });
         jMenu5.add(jMenuItem7);
 
         jMenuBar1.add(jMenu5);
@@ -165,6 +170,21 @@ public class mainmenu extends javax.swing.JFrame {
     private void jMenuItem5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem5ActionPerformed
         open(new transfer());
     }//GEN-LAST:event_jMenuItem5ActionPerformed
+
+    private void jMenuItem7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem7ActionPerformed
+        String accountId = javax.swing.JOptionPane.showInputDialog(this, "Enter the account number", "Balance check",
+                javax.swing.JOptionPane.QUESTION_MESSAGE);
+        if (accountId == null) {
+            return; // finestra annullata
+        }
+        try {
+            Bank.AccountInfo account = Bank.findAccount(accountId);
+            javax.swing.JOptionPane.showMessageDialog(this, account.firstName() + " " + account.lastName()
+                    + "\nSaldo: " + account.balance(), "Balance check", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+        } catch (SQLException | Bank.BankException ex) {
+            Bank.showError(this, ex);
+        }
+    }//GEN-LAST:event_jMenuItem7ActionPerformed
 
     /**
      * @param args the command line arguments
