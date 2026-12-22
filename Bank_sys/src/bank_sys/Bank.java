@@ -2,6 +2,7 @@ package bank_sys;
 
 import java.awt.Component;
 import java.sql.Connection;
+import java.sql.DataTruncation;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -195,16 +196,18 @@ public final class Bank {
         }
     }
 
-    private static void changeBalance(Connection con, String accountId, int delta) throws SQLException {
+    private static void changeBalance(Connection con, String accountId, int delta) throws SQLException, BankException {
         update(con, "update account set balance = balance + ? where acc_id = ?", delta, accountId.trim());
     }
 
-    private static void update(Connection con, String sql, Object... values) throws SQLException {
+    private static void update(Connection con, String sql, Object... values) throws SQLException, BankException {
         try (PreparedStatement st = con.prepareStatement(sql)) {
             for (int i = 0; i < values.length; i++) {
                 st.setObject(i + 1, values[i]);
             }
             st.executeUpdate();
+        } catch (DataTruncation e) {
+            throw new BankException("Valore troppo lungo, oppure saldo oltre il massimo consentito.");
         }
     }
 

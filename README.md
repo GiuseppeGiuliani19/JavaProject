@@ -14,6 +14,13 @@ Gestionale bancario desktop in Java Swing: clienti, conti, depositi, prelievi e 
 | `DB_USER` | `root` |
 | `DB_PASSWORD` | vuota |
 
+   Conviene un utente MySQL dedicato, che non possa toccare altri database:
+
+```sql
+CREATE USER 'banca'@'localhost' IDENTIFIED BY 'scegli-una-password';
+GRANT SELECT, INSERT, UPDATE ON hsbank.* TO 'banca'@'localhost';
+```
+
 4. Apri `Bank_sys` in NetBeans (JDK 20 o successivo) ed esegui `mainmenu`.
 
 Le operazioni sul database sono tutte in `Bank.java`; le altre classi sono finestre.
