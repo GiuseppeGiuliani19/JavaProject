@@ -3,15 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JInternalFrame.java to edit this template
  */
 package bank_sys;
-
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javax.swing.JOptionPane;
 
 /**
@@ -26,16 +18,6 @@ public class transfer extends javax.swing.JInternalFrame {
     public transfer() {
         initComponents();
     }
-    
-    Connection con;
-    ResultSet rs;
-    PreparedStatement insert;
-    PreparedStatement st1;
-    PreparedStatement st2;
-    PreparedStatement st3;
-    
-    
-
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -190,86 +172,21 @@ public class transfer extends javax.swing.JInternalFrame {
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        // TODO add your handling code here:
-try {
-            // TODO add your handling code here:
-            
-            String custId = facc.getText();
-            
-            
-            try {
-                Class.forName("com.mysql.cj.jdbc.Driver");
-                con = DriverManager.getConnection("jdbc:mysql://localhost/hsbank", "root", "Database2023");
-                
-                insert = con.prepareStatement("select c.cust_id,c.firstname, c.lastname, a.balance from customer c, account a where c.cust_id = a.cust_id and a.acc_id = ?");
-                insert.setString(1, custId);
-                rs = insert.executeQuery();
-                
-                if(rs.next() == false){
-                    JOptionPane.showMessageDialog(this, "Account non trovato");
-                
-                }
-                else{
-                    String bal = rs.getString(4);
-                    txtbalance.setText(bal.trim());
-                
-                }
-            } catch (SQLException ex) {
-                Logger.getLogger(account.class.getName()).log(Level.SEVERE, null, ex);
-            }
-        } catch (ClassNotFoundException ex) {
-            Logger.getLogger(account.class.getName()).log(Level.SEVERE, null, ex);
+        try {
+            txtbalance.setText(String.valueOf(Bank.findAccount(facc.getText()).balance()));
+        } catch (SQLException | Bank.BankException ex) {
+            Bank.showError(this, ex);
         }
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
         try {
-            // TODO add your handling code here:
-            
-            String fcc = facc.getText();
-            String bal = txtbalance.getText();
-            String toacc = txttoacc.getText();
-            String am = txtamount.getText();
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            try {
-                con = DriverManager.getConnection("jdbc:mysql://localhost/hsbank", "root", "Database2023");
-                
-                con.setAutoCommit(false);
-                //sender
-                st1 = con.prepareStatement("update account set balance = balance - ? where acc_id = ?");
-                st1.setString(1, am);
-                st1.setString(2, fcc);
-                st1.executeUpdate();
-                //ricevente
-                st2 = con.prepareStatement("update account set balance = balance + ? where acc_id = ?");
-                st2.setString(1, am);
-                st2.setString(2, toacc);
-                st2.executeUpdate();
-                
-                st3 = con.prepareStatement("insert into transfer(f_account, to_account, amount)values(?,?,?)");
-                st3.setString(1, fcc);
-                st3.setString(2, toacc);
-                st3.setString(3, am);
-                st3.executeUpdate();
-                JOptionPane.showMessageDialog(this, "Trasferimento eseguito");
-                
-                con.commit();
-                
-                
-                
-                
-                
-                
-            } catch (SQLException ex) {
-                Logger.getLogger(transfer.class.getName()).log(Level.SEVERE, null, ex);
-            }
-        } catch (ClassNotFoundException ex) {
-            Logger.getLogger(transfer.class.getName()).log(Level.SEVERE, null, ex);
-            try {
-                con.rollback();
-            } catch (SQLException ex1) {
-                Logger.getLogger(transfer.class.getName()).log(Level.SEVERE, null, ex1);
-            }
+            int balance = Bank.transfer(facc.getText(), txttoacc.getText(), Bank.parseAmount(txtamount.getText()));
+            txtbalance.setText(String.valueOf(balance));
+            txtamount.setText("");
+            JOptionPane.showMessageDialog(this, "Trasferimento eseguito. Nuovo saldo: " + balance);
+        } catch (SQLException | Bank.BankException ex) {
+            Bank.showError(this, ex);
         }
     }//GEN-LAST:event_jButton2ActionPerformed
 

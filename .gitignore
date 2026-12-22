@@ -1,0 +1,4 @@
+Bank_sys/build/
+Bank_sys/dist/
+Bank_sys/nbproject/private/
+*.jar
