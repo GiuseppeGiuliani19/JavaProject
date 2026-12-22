@@ -5,9 +5,6 @@
 package bank_sys;
 
 import java.sql.SQLException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
 /**
  *
  * @author ggius
@@ -135,60 +132,38 @@ public class mainmenu extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void open(javax.swing.JInternalFrame frame) {
+        jDesktopPane10.add(frame);
+        frame.setVisible(true);
+        frame.toFront();
+    }
+
     private void jMenuItem3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem3ActionPerformed
-        // TODO add your handling code here:
-        withdraw wd = new withdraw();
-        wd = new withdraw();
-        jDesktopPane10.add(wd);
-        wd.setVisible(true);
-        
+        open(new withdraw());
     }//GEN-LAST:event_jMenuItem3ActionPerformed
 
     private void jMenuItem4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem4ActionPerformed
-        // TODO add your handling code here:
-        Deposit dp = null;
-        dp = new Deposit();
-        jDesktopPane10.add(dp);
-        dp.setVisible(true);
+        open(new Deposit());
     }//GEN-LAST:event_jMenuItem4ActionPerformed
 
     private void jMenuItem1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem1ActionPerformed
-        // TODO add your handling code here:
-        Customer cus = null;
         try {
-            cus = new Customer();
-        } catch (ClassNotFoundException ex) {
-            Logger.getLogger(mainmenu.class.getName()).log(Level.SEVERE, null, ex);
+            open(new Customer());
         } catch (SQLException ex) {
-            Logger.getLogger(mainmenu.class.getName()).log(Level.SEVERE, null, ex);
+            Bank.showError(this, ex);
         }
-        jDesktopPane10.add(cus);
-        cus.setVisible(true);
-        
-        
     }//GEN-LAST:event_jMenuItem1ActionPerformed
 
     private void jMenuItem2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem2ActionPerformed
-        // TODO add your handling code here:
-        account ac = null;
         try {
-            ac = new account();
-        } catch (ClassNotFoundException ex) {
-            Logger.getLogger(mainmenu.class.getName()).log(Level.SEVERE, null, ex);
+            open(new account());
         } catch (SQLException ex) {
-            Logger.getLogger(mainmenu.class.getName()).log(Level.SEVERE, null, ex);
+            Bank.showError(this, ex);
         }
-        jDesktopPane10.add(ac);
-        ac.setVisible(true);
     }//GEN-LAST:event_jMenuItem2ActionPerformed
 
     private void jMenuItem5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem5ActionPerformed
-        // TODO add your handling code here:
-        transfer tr = null;
-        tr = new transfer();
-        jDesktopPane10.add(tr);
-        tr.setVisible(true);
-        
+        open(new transfer());
     }//GEN-LAST:event_jMenuItem5ActionPerformed
 
     /**

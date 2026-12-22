@@ -3,16 +3,9 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JInternalFrame.java to edit this template
  */
 package bank_sys;
-
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javax.swing.JOptionPane;
 
 /**
@@ -28,12 +21,6 @@ public class withdraw extends javax.swing.JInternalFrame {
         initComponents();
         date();
     }
-    
-    Connection con;
-    ResultSet rs;
-    PreparedStatement insert;
-    PreparedStatement update;
-
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -247,89 +234,24 @@ public class withdraw extends javax.swing.JInternalFrame {
 }
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
         try {
-            // TODO add your handling code here:
-            String acc_n = txtacc.getText();
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            
-            try {       
-                con = DriverManager.getConnection("jdbc:mysql://localhost/hsbank", "root", "Database2023");
-                
-                insert = con.prepareStatement("select c.cust_id,c.firstname, c.lastname, a.balance from customer c, account a where c.cust_id = a.cust_id and a.acc_id = ?");
-                
-                insert.setString(1,acc_n);
-                rs = insert.executeQuery();
-                if(rs.next() == false){
-                    JOptionPane.showMessageDialog(this, "Account non trovato");
-                
-                }
-                else{
-                    String id = rs.getString(1);
-                    String firstname = rs.getString(2);
-                    String lastname = rs.getString(3);
-                    String balance = rs.getString(4);
-                    
-                    jLabel7.setText(id.trim());
-                    jLabel8.setText(firstname.trim());
-                    jLabel9.setText(lastname.trim());
-                    jLabel12.setText(balance.trim());
-                    
-                }
-            } catch (SQLException ex) {
-                Logger.getLogger(withdraw.class.getName()).log(Level.SEVERE, null, ex);
-            }
-        } catch (ClassNotFoundException ex) {
-            Logger.getLogger(withdraw.class.getName()).log(Level.SEVERE, null, ex);
+            Bank.AccountInfo account = Bank.findAccount(txtacc.getText());
+            jLabel7.setText(account.customerId());
+            jLabel8.setText(account.firstName());
+            jLabel9.setText(account.lastName());
+            jLabel12.setText(String.valueOf(account.balance()));
+        } catch (SQLException | Bank.BankException ex) {
+            Bank.showError(this, ex);
         }
-        
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         try {
-            // TODO add your handling code here:
-            con.setAutoCommit(false);
-            String accn = txtacc.getText();
-            String custn = jLabel7.getText();
-           // String fname = jLabel8.getText();
-            String date = jLabel10.getText();
-            String balance = jLabel12.getText();
-            
-            String amount = txtamount.getText();
-            
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            
-    
-            try {
-                con = DriverManager.getConnection("jdbc:mysql://localhost/hsbank", "root", "Database2023");
-            insert = con.prepareStatement("insert into withdraw(acc_id, cust_id, date, balance, withdraw)values(?,?,?,?,?)");
-            insert.setString(1, accn);
-            insert.setString(2, custn);
-            insert.setString(3, date);
-            insert.setString(4, balance);
-            insert.setString(5, amount);
-            insert.executeUpdate();
-            
-            update = con.prepareStatement("update account set balance = balance - ? where acc_id=? ");
-            update.setString(1, amount);
-            update.setString(2, accn);
-            
-            update.executeUpdate();
-            
-            
-            JOptionPane.showMessageDialog(this, "Prelievo...");
-            
-            con.commit();
-            } catch (SQLException ex) {
-                Logger.getLogger(withdraw.class.getName()).log(Level.SEVERE, null, ex);
-            }
-        } catch (ClassNotFoundException ex) {
-            try {
-                con.rollback();
-            } catch (SQLException ex1) {
-                Logger.getLogger(withdraw.class.getName()).log(Level.SEVERE, null, ex1);
-            }
-            Logger.getLogger(withdraw.class.getName()).log(Level.SEVERE, null, ex);
-        } catch (SQLException ex) {
-            Logger.getLogger(withdraw.class.getName()).log(Level.SEVERE, null, ex);
+            int balance = Bank.withdraw(txtacc.getText(), jLabel10.getText(), Bank.parseAmount(txtamount.getText()));
+            jLabel12.setText(String.valueOf(balance));
+            txtamount.setText("");
+            JOptionPane.showMessageDialog(this, "Prelievo eseguito. Nuovo saldo: " + balance);
+        } catch (SQLException | Bank.BankException ex) {
+            Bank.showError(this, ex);
         }
     }//GEN-LAST:event_jButton1ActionPerformed
 
